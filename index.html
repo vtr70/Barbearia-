@@ -5,23 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fila da Barbearia</title>
 <style>
+@import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap");
 *{box-sizing:border-box}
-body{margin:0;background:#121110;color:#f5efe2;font:16px/1.45 system-ui,sans-serif}
-.poste{height:14px;background:repeating-linear-gradient(135deg,#d4a83f 0 16px,#000 16px 32px,#f5efe2 32px 48px,#000 48px 64px)}
-main{max-width:460px;margin:auto;padding:20px 16px 40px}
-h1,h2{font-family:Georgia,serif;line-height:1.2;margin:0 0 14px}
-button,input{font:inherit;width:100%;padding:14px;border-radius:8px;border:2px solid #4a4337;background:#1e1c19;color:#f5efe2;margin-bottom:10px}
-button{cursor:pointer;text-align:left;font-weight:600}
-.ok{background:#d4a83f;border-color:#d4a83f;color:#121110;text-align:center;font-weight:800}
-.sel{border-color:#d4a83f;box-shadow:inset 6px 0 #d4a83f}
-button:disabled{opacity:.45}
-ol{padding-left:24px}
-li{border-bottom:1px solid #4a4337;padding:10px 0}
-small{display:block;color:#b5ac9a}
-.num{font:64px Georgia,serif;color:#d4a83f}
-.row{display:flex;gap:8px}.row button{text-align:center;padding:8px}
-a{color:#d4a83f}
-#qr{background:#fff;padding:16px;width:max-content;margin:0 auto 14px}
+body{margin:0;min-height:100vh;background:#070605;color:#f3eadb;font:16px/1.5 system-ui,sans-serif}
+body:after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#07060599,#070605eb),url("https://images.unsplash.com/photo-1702865272115-5afdbae975af?fm=jpg&q=70&w=1080&auto=format&fit=crop") center/cover}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:conic-gradient(from 155deg at 50% -8%,transparent,#ffd99a2e 25deg,transparent 50deg);animation:luz 6s ease-in-out infinite alternate}
+@keyframes luz{from{opacity:.4}to{opacity:1}}
+.poste{display:none}
+main{position:relative;max-width:440px;margin:auto;padding:44px 22px}
+h1,h2{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;text-align:center;letter-spacing:.04em;line-height:1}
+h1{font-size:56px;margin:0 0 28px;text-shadow:0 0 34px #e8b46699,0 6px 18px #000}
+h2{font-size:30px;color:#e8b466}
+button,input{font:inherit;width:100%;padding:17px 18px;margin-bottom:12px;border-radius:4px;color:#f3eadb;border:1px solid #e8b46650;background:#0c0a08cc}
+button{text-align:left;font-weight:600}
+button:active{background:#3a2814}
+.ok{text-align:center;color:#1a1005;border:0;background:linear-gradient(100deg,#b9813a,#ffe0a6 50%,#b9813a);box-shadow:0 0 30px #e8b46666}
+.sel{border-color:#e8b466;background:#3a2814;box-shadow:0 0 22px #e8b4664d}
+button:disabled{opacity:.4}
+li{padding:12px 0;border-bottom:1px solid #e8b46630}
+small{display:block;color:#bdb19d;margin-bottom:8px}
+.num{font:150px/1 "Bebas Neue",Impact,sans-serif;text-align:center;color:#e8b466}
+.row{display:flex;gap:8px}.row button{text-align:center;padding:10px}
+a{color:#e8b466}
+#qr{background:#fff;padding:16px;width:max-content;margin:0 auto 26px;box-shadow:0 0 60px #e8b46688}
 </style>
 </head>
 <body>
@@ -57,14 +63,15 @@ function tela(){
  if(painel()){add("h1","Painel do barbeiro");
   if(!barbeiro()){const s=add("input");s.type="password";s.placeholder="Senha do barbeiro";
    add("button","Entrar no painel","ok",()=>auth.signInWithEmailAndPassword(EMAIL,s.value).then(()=>erro("")).catch(()=>erro("Senha incorreta ou painel ainda não configurado.")))}
-  else{const q=add("div");q.id="qr";new QRCode(q,{text:location.href.split("#")[0],width:200,height:200});
-   add("button","Sair do painel","",()=>auth.signOut())}
+  else{add("button","Sair do painel","",()=>auth.signOut())}
   const a=add("a","Voltar para a tela do cliente");a.href="#inicio"}
  else if(!barbeiro()&&i>=0){add("h1",lista[i].status==="atendendo"?"É a sua vez!":"Você está na fila");
   add("div",(i+1)+"º","num");add("p",lista[i].servico+", pagamento em "+lista[i].pag);
   add("button","Sair da fila","",()=>ref.child(eu).remove().catch(falha))}
  else if(barbeiro()){add("p","Você está no modo barbeiro. Para testar como cliente, saia do painel ou use outro celular.")}
- else if(passo===0){add("h1","Entre na fila pelo celular");
+ else if(passo===0&&location.hash!=="#entrar"){add("h1","Entre na fila pelo celular");const q=add("div");q.id="qr";new QRCode(q,{text:location.href.split("#")[0]+"#entrar",width:200,height:200});
+  add("button","Entrar na fila","ok",()=>{location.hash="entrar"})}
+ else if(passo===0){add("h2","Escolha uma opção");
   ["Entrar na fila","Já sou cliente","Primeira vez aqui"].forEach(o=>add("button",o,"",()=>{p={tipo:o};ir(1)}))}
  else if(passo===1){add("h2","Como podemos te chamar?");const n=add("input");n.maxLength=30;n.placeholder="Seu nome ou apelido";n.value=p.nome||"";
   add("button","Confirmar nome","ok",()=>{p.nome=n.value.trim();if(p.nome)ir(2);else n.focus()});
@@ -86,7 +93,7 @@ function desenha(){
   o.append(li)});f.append(o)}
 async function entrar(){
  if(busca||!auth.currentUser)return;busca=true;
- try{await ref.child(auth.currentUser.uid).set({...p,ts:firebase.database.ServerValue.TIMESTAMP,status:"esperando"});passo=0;p={};erro("")}catch(e){falha()}
+ try{await ref.child(auth.currentUser.uid).set({...p,ts:firebase.database.ServerValue.TIMESTAMP,status:"esperando"});passo=0;p={};erro("");location.hash="inicio"}catch(e){falha()}
  busca=false;tela()}
 auth.onAuthStateChanged(u=>{
  if(!u){auth.signInAnonymously().catch(()=>erro("Não foi possível conectar ao sistema da fila."));return}
