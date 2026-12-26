@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fila da Barbearia</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#121110;color:#f5efe2;font:16px/1.45 system-ui,sans-serif}
+.poste{height:14px;background:repeating-linear-gradient(135deg,#d4a83f 0 16px,#000 16px 32px,#f5efe2 32px 48px,#000 48px 64px)}
+main{max-width:460px;margin:auto;padding:20px 16px 40px}
+h1,h2{font-family:Georgia,serif;line-height:1.2;margin:0 0 14px}
+button,input{font:inherit;width:100%;padding:14px;border-radius:8px;border:2px solid #4a4337;background:#1e1c19;color:#f5efe2;margin-bottom:10px}
+button{cursor:pointer;text-align:left;font-weight:600}
+.ok{background:#d4a83f;border-color:#d4a83f;color:#121110;text-align:center;font-weight:800}
+.sel{border-color:#d4a83f;box-shadow:inset 6px 0 #d4a83f}
+button:disabled{opacity:.45}
+ol{padding-left:24px}
+li{border-bottom:1px solid #4a4337;padding:10px 0}
+small{display:block;color:#b5ac9a}
+.num{font:64px Georgia,serif;color:#d4a83f}
+.row{display:flex;gap:8px}.row button{text-align:center;padding:8px}
+a{color:#d4a83f}
+#qr{background:#fff;padding:16px;width:max-content;margin:0 auto 14px}
+</style>
+</head>
+<body>
+<div class="poste"></div>
+<main><p id="aviso"></p><div id="tela"></div><section id="fila"></section><p><a href="#barbeiro">Painel do barbeiro</a></p></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+firebase.initializeApp({
+ apiKey:"AIzaSyDtjpb1T1kU6al7P2eODYduHcGyZwqQ-7A",
+ authDomain:"barbearia-5ec3b.firebaseapp.com",
+ databaseURL:"https://barbearia-5ec3b-default-rtdb.firebaseio.com",
+ projectId:"barbearia-5ec3b",
+ appId:"1:178655304704:web:5b3dd05dac8634fb6ccce5"
+});
+const auth=firebase.auth(),ref=firebase.database().ref("fila");
+const EMAIL="barbeiro@barbearia.com";
+const SERV=["Corte e pigmentação - R$ 30","Nevou + corte - R$ 100","Corte artístico - R$ 25","Hidratação - R$ 20","Alisamento + corte - R$ 55","Sobrancelha + pintura - R$ 15","Pintura de barba - R$ 12","Corte social - R$ 20","Degradê - R$ 25","Cabelo, barba e sobrancelha - R$ 45","Luzes + corte - R$ 75","Corte com alisamento e pintura - R$ 80"];
+const PAG=["Pix","Dinheiro","Cartão"];
+let lista=[],passo=0,p={},pronto=false,busca=false;
+const $=id=>document.getElementById(id);
+const painel=()=>location.hash==="#barbeiro";
+const barbeiro=()=>!!auth.currentUser&&auth.currentUser.email===EMAIL;
+function el(tag,txt,cls,fn){const e=document.createElement(tag);e.textContent=txt||"";if(cls)e.className=cls;if(fn)e.onclick=fn;return e}
+function erro(t){$("aviso").textContent=t}
+const falha=()=>erro("Não deu certo. Confira a internet e tente de novo.");
+function ir(n){passo=n;tela()}
+function tela(){
+ const t=$("tela");t.textContent="";const add=(...a)=>{const e=el(...a);t.append(e);return e};
+ const eu=auth.currentUser&&auth.currentUser.uid,i=lista.findIndex(x=>x.id===eu);
+ if(painel()){add("h1","Painel do barbeiro");
+  if(!barbeiro()){const s=add("input");s.type="password";s.placeholder="Senha do barbeiro";
+   add("button","Entrar no painel","ok",()=>auth.signInWithEmailAndPassword(EMAIL,s.value).then(()=>erro("")).catch(()=>erro("Senha incorreta ou painel ainda não configurado.")))}
+  else{const q=add("div");q.id="qr";new QRCode(q,{text:location.href.split("#")[0],width:200,height:200});
+   add("button","Sair do painel","",()=>auth.signOut())}
+  const a=add("a","Voltar para a tela do cliente");a.href="#inicio"}
+ else if(!barbeiro()&&i>=0){add("h1",lista[i].status==="atendendo"?"É a sua vez!":"Você está na fila");
+  add("div",(i+1)+"º","num");add("p",lista[i].servico+", pagamento em "+lista[i].pag);
+  add("button","Sair da fila","",()=>ref.child(eu).remove().catch(falha))}
+ else if(barbeiro()){add("p","Você está no modo barbeiro. Para testar como cliente, saia do painel ou use outro celular.")}
+ else if(passo===0){add("h1","Entre na fila pelo celular");
+  ["Entrar na fila","Já sou cliente","Primeira vez aqui"].forEach(o=>add("button",o,"",()=>{p={tipo:o};ir(1)}))}
+ else if(passo===1){add("h2","Como podemos te chamar?");const n=add("input");n.maxLength=30;n.placeholder="Seu nome ou apelido";n.value=p.nome||"";
+  add("button","Confirmar nome","ok",()=>{p.nome=n.value.trim();if(p.nome)ir(2);else n.focus()});
+  add("button","Voltar","",()=>ir(0))}
+ else{const s=passo===2,k=s?"servico":"pag";add("h2",s?"O que vai fazer?":"Como vai pagar?");
+  (s?SERV:PAG).forEach(o=>add("button",o,p[k]===o?"sel":"",()=>{p[k]=o;const y=scrollY;tela();scrollTo(0,y)}));
+  const b=add("button",s?"Continuar":"Confirmar e entrar na fila","ok",()=>s?ir(3):entrar());b.disabled=!p[k]||busca;
+  add("button","Voltar","",()=>ir(passo-1))}
+ desenha()}
+function desenha(){
+ const f=$("fila");f.textContent="";f.append(el("h2","Fila ao vivo"));
+ if(!pronto)return f.append(el("p","Carregando a fila…"));
+ if(!lista.length)return f.append(el("p","Ninguém esperando agora."));
+ const o=el("ol");
+ lista.forEach(x=>{const li=el("li",x.nome+(x.status==="atendendo"?" (na cadeira)":""));
+  if(painel()&&barbeiro()){li.append(el("small",x.servico+" · "+x.pag+" · "+x.tipo));const r=el("div","","row");
+   r.append(el("button","Chamar","",()=>ref.child(x.id).update({status:"atendendo"}).catch(falha)),
+    el("button","Concluir ou remover","",()=>ref.child(x.id).remove().catch(falha)));li.append(r)}
+  o.append(li)});f.append(o)}
+async function entrar(){
+ if(busca||!auth.currentUser)return;busca=true;
+ try{await ref.child(auth.currentUser.uid).set({...p,ts:firebase.database.ServerValue.TIMESTAMP,status:"esperando"});passo=0;p={};erro("")}catch(e){falha()}
+ busca=false;tela()}
+auth.onAuthStateChanged(u=>{
+ if(!u){auth.signInAnonymously().catch(()=>erro("Não foi possível conectar ao sistema da fila."));return}
+ ref.off();
+ ref.on("value",s=>{lista=Object.entries(s.val()||{}).map(([id,d])=>({...d,id})).sort((a,b)=>a.ts-b.ts);pronto=true;
+  if(document.activeElement.tagName==="INPUT")desenha();else tela()},()=>erro("Sem permissão para ver a fila. Confira as regras do banco."));
+ tela()});
+addEventListener("hashchange",tela);
+tela();
+</script>
+</body>
+</html>
