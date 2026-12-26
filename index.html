@@ -11,7 +11,6 @@ body{margin:0;min-height:100vh;background:#070605;color:#f3eadb;font:16px/1.5 sy
 body:after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#07060599,#070605eb),url("https://images.unsplash.com/photo-1702865272115-5afdbae975af?fm=jpg&q=70&w=1080&auto=format&fit=crop") center/cover}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;background:conic-gradient(from 155deg at 50% -8%,transparent,#ffd99a2e 25deg,transparent 50deg);animation:luz 6s ease-in-out infinite alternate}
 @keyframes luz{from{opacity:.4}to{opacity:1}}
-.poste{display:none}
 main{position:relative;max-width:440px;margin:auto;padding:44px 22px}
 h1,h2{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;text-align:center;letter-spacing:.04em;line-height:1}
 h1{font-size:56px;margin:0 0 28px;text-shadow:0 0 34px #e8b46699,0 6px 18px #000}
@@ -31,7 +30,7 @@ a{color:#e8b466}
 </style>
 </head>
 <body>
-<div class="poste"></div>
+<main><p id="aviso"></p><div id="tela"></div><section id="fila"></section></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
